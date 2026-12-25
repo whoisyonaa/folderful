@@ -3,3 +3,4 @@ data.json
 .obsidian/
 .DS_Store
 *.log
+/main.js

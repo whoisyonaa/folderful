@@ -922,6 +922,18 @@ class Options extends PluginSettingTab {
         }),
       );
     }
+    // Tag the finished controls once instead of matching their descendants on every layout.
+    for (const control of el.querySelectorAll(
+      ".ff-page .setting-item-control",
+    )) {
+      const select = control.querySelector("select");
+      const range = control.querySelector('input[type="range"]');
+      if (select) control.classList.add("ff-select");
+      if (range) control.classList.add("ff-range");
+      if (select || range || control.querySelector("button")) {
+        control.closest(".setting-item")?.classList.add("ff-stack");
+      }
+    }
   }
 }
 module.exports = class Folderful extends Plugin {
@@ -1080,18 +1092,39 @@ module.exports = class Folderful extends Plugin {
         }
       });
     };
+    // Leave room for keyboard focus rings and inline renaming.
+    const explorer = '[data-type="file-explorer"]';
+    const outlined =
+      ".nav-file-title:is(.has-focus,.is-being-renamed,.has-active-menu)";
+    const syncOutline = (title) => {
+      const file = title.parentElement;
+      if (file?.matches(".nav-file") && file.closest(explorer)) {
+        file.toggleAttribute("data-ff-unclip", title.matches(outlined));
+      }
+    };
+    doc.querySelectorAll(outlined).forEach(syncOutline);
     const observer = new win.MutationObserver((records) => {
       for (const m of records) {
         if (
-          m.target.closest?.('[data-type="file-explorer"]') ||
-          [...m.addedNodes].some(
-            (n) =>
-              n.matches?.('[data-type="file-explorer"]') ||
-              n.querySelector?.('[data-type="file-explorer"]'),
-          )
+          m.attributeName === "class" &&
+          m.target.matches?.(".nav-file-title")
         ) {
+          syncOutline(m.target);
+          continue;
+        }
+        const inside = m.target.closest?.(explorer);
+        if (inside) schedule();
+        for (const node of m.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (
+            !inside &&
+            !node.matches(explorer) &&
+            !node.querySelector(explorer)
+          )
+            continue;
+          if (node.matches(".nav-file-title")) syncOutline(node);
+          node.querySelectorAll(outlined).forEach(syncOutline);
           schedule();
-          break;
         }
       }
     });
@@ -1106,6 +1139,8 @@ module.exports = class Folderful extends Plugin {
       refreshTheme,
       stop: () => {
         observer.disconnect();
+        for (const file of doc.querySelectorAll("[data-ff-unclip]"))
+          file.removeAttribute("data-ff-unclip");
         win.cancelAnimationFrame(frame);
         for (const row of doc.querySelectorAll(
           "[data-if-style].nav-folder-title",

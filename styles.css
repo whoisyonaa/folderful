@@ -321,7 +321,7 @@
     in srgb,
     var(--if-color) var(--if-alpha),
     var(--text-normal, CanvasText)
-  ) !important;
+  );
 }
 /* Маркер */
 :is(
@@ -335,8 +335,11 @@
     transparent 94%
   );
 }
-body.fp-dragging [data-type="file-explorer"] .nav-folder-title[data-if-style] {
-  background-image: none !important;
+body.fp-dragging
+  [data-type="file-explorer"]
+  .nav-folder
+  .nav-folder-title[data-path][data-if-style] {
+  background-image: none;
   box-shadow: none;
 }
 .modal.if-modal {
@@ -478,8 +481,9 @@ body.fp-dragging [data-type="file-explorer"] .nav-folder-title[data-if-style] {
 body
   .workspace-leaf-content[data-type="file-explorer"]
   .nav-folder[data-if-parts~="arrow"]
-  > .nav-folder-title[data-path]:has(.collapse-icon.iconic-icon)::before {
-  background-color: var(--if-arrow) !important;
+  > .nav-folder-title[data-path] {
+  --nav-collapse-icon-color: var(--if-arrow);
+  --nav-collapse-icon-color-collapsed: var(--if-arrow);
 }
 body
   [data-type="file-explorer"]
@@ -493,7 +497,7 @@ body
   > .collapse-icon:not(.iconic-icon)
   svg,
 .if-tree[data-if-parts~="arrow"] .if-chevron svg {
-  color: var(--if-arrow) !important;
+  color: var(--if-arrow);
 }
 body
   [data-type="file-explorer"]
@@ -501,7 +505,7 @@ body
   > :is(.nav-folder-children, .tree-item-children),
 .if-tree[data-if-parts~="guide"] > .if-branch {
   border-inline-start: var(--if-width, var(--nav-indentation-guide-width, 2px))
-    solid var(--if-guide) !important;
+    solid var(--if-guide);
 }
 body
   [data-type="file-explorer"]
@@ -512,7 +516,7 @@ body
   .if-tree[data-if-parts~="title"]
   > .if-sample[data-if-style]
   > .if-label {
-  color: var(--if-title) !important;
+  color: var(--if-title);
 }
 .if-tree {
   margin: 10px 0;
@@ -543,8 +547,8 @@ body
   align-items: center;
   margin-block: 6px;
 }
-.if-part input[hidden] {
-  display: none !important;
+.if-modal .if-part input[type="color"][hidden] {
+  display: none;
 }
 .if-part input[type="color"] {
   width: 28px;
@@ -618,9 +622,7 @@ body:not(.fp-dragging)
 body:not(.fp-dragging)
   [data-type="file-explorer"]
   .nav-folder[data-if-parts~="local"]
-  .nav-file:has(> .nav-file-title:is(.is-active, .is-selected, :hover)):not(
-    :has(.has-focus, .is-being-renamed, .has-active-menu)
-  ) {
+  .nav-file:not(:focus-within, [data-ff-unclip]) {
   overflow: clip;
 }
 body:not(.fp-dragging)
@@ -635,8 +637,8 @@ body:not(.fp-dragging)
     in srgb,
     var(--if-accent) var(--if-active-alpha, 20%),
     transparent
-  ) !important;
-  color: var(--text-normal) !important;
+  );
+  color: var(--text-normal);
   box-shadow: inset 0 -2px var(--if-accent);
 }
 .if-panel .if-part {
@@ -656,7 +658,14 @@ body
   .nav-folder[data-if-parts~="icon"]
   > .nav-folder-title
   svg.iconic-icon {
-  color: var(--if-icon) !important;
+  /* Iconic owns the inline color. Tint the SVG paint without changing its saved value. */
+  stroke: var(--if-icon);
+}
+[data-type="file-explorer"]
+  .nav-folder[data-if-parts~="icon"]
+  > .nav-folder-title
+  :is(.iconic-icon svg, svg.iconic-icon)[fill="currentColor"] {
+  fill: var(--if-icon);
 }
 body
   [data-type="file-explorer"]
@@ -664,7 +673,7 @@ body
   > .nav-folder-title
   > .nav-folder-title-content,
 .if-tree[data-if-parts~="weight"] > .if-sample .if-label {
-  font-weight: var(--if-weight) !important;
+  font-weight: var(--if-weight);
 }
 body
   [data-type="file-explorer"]
@@ -726,8 +735,9 @@ body
 .ff-tabs button:focus-visible {
   outline: 2px solid var(--interactive-accent);
 }
-.ff-settings [hidden] {
-  display: none !important;
+.ff-settings .ff-page[hidden],
+.ff-settings .ff-page [hidden] {
+  display: none;
 }
 .ff-page .setting-item-control {
   flex-wrap: wrap;
@@ -755,7 +765,7 @@ body
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-  .ff-page .setting-item:has(select, input[type="range"], button) {
+  .ff-page .setting-item.ff-stack {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
@@ -781,7 +791,7 @@ body
   }
 }
 
-.ff-settings .ff-page .setting-item-control:has(select) {
+.ff-settings .ff-page .setting-item-control.ff-select {
   flex: 0 0 auto;
   min-width: min(210px, 100%);
   max-width: 50%;
@@ -792,7 +802,7 @@ body
   max-width: 100%;
   flex: 1 0 auto;
 }
-.ff-settings .ff-page .setting-item-control:has(input[type="range"]) {
+.ff-settings .ff-page .setting-item-control.ff-range {
   min-width: 155px;
 }
 .ff-settings .ff-page input[type="range"] {
@@ -805,12 +815,12 @@ body
   box-shadow: inset 0 -2px var(--interactive-accent);
 }
 @container (max-width:520px) {
-  .ff-settings .ff-page .setting-item:has(select, input[type="range"], button) {
+  .ff-settings .ff-page .setting-item.ff-stack {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
   }
-  .ff-settings .ff-page .setting-item-control:has(select) {
+  .ff-settings .ff-page .setting-item-control.ff-select {
     max-width: 100%;
     width: 100%;
   }
@@ -827,7 +837,7 @@ body
   .if-tree[data-if-parts~="inherited"]
   > .if-sample[data-if-style]
   > .if-label {
-  color: color-mix(in srgb, var(--if-title) 48%, var(--text-normal)) !important;
+  color: color-mix(in srgb, var(--if-title) 48%, var(--text-normal));
 }
 .theme-dark
   [data-type="file-explorer"]
@@ -839,14 +849,14 @@ body
   .if-tree[data-if-parts~="inherited"]
   > .if-sample[data-if-style]
   > .if-label {
-  color: color-mix(in srgb, var(--if-title) 65%, var(--text-normal)) !important;
+  color: color-mix(in srgb, var(--if-title) 65%, var(--text-normal));
 }
 .theme-light
   [data-type="file-explorer"]
   .nav-folder[data-if-parts~="inherited"]
   > .nav-folder-title[data-path]
   > .nav-folder-title-content {
-  color: color-mix(in srgb, var(--if-title) 48%, var(--text-normal)) !important;
+  color: color-mix(in srgb, var(--if-title) 48%, var(--text-normal));
 }
 /* Native explorer. Keep Obsidian's own indentation, collapse hit area and icon positioning. */
 [data-type="file-explorer"]
@@ -859,14 +869,14 @@ body.theme-light
   .nav-folder[data-if-parts~="native"][data-if-parts~="title"]
   > .nav-folder-title[data-path]
   > .nav-folder-title-content {
-  color: color-mix(in srgb, var(--if-title) 50%, var(--text-normal)) !important;
+  color: color-mix(in srgb, var(--if-title) 50%, var(--text-normal));
 }
 body.theme-dark
   [data-type="file-explorer"]
   .nav-folder[data-if-parts~="native"][data-if-parts~="title"]
   > .nav-folder-title[data-path]
   > .nav-folder-title-content {
-  color: color-mix(in srgb, var(--if-title) 70%, var(--text-normal)) !important;
+  color: color-mix(in srgb, var(--if-title) 70%, var(--text-normal));
 }
 [data-type="file-explorer"]
   .nav-folder[data-if-parts~="native"][data-if-parts~="arrow"]
@@ -1001,7 +1011,7 @@ body.theme-dark
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .ff-settings .ff-page .setting-item-control:has(select) {
+  .ff-settings .ff-page .setting-item-control.ff-select {
     max-width: 100%;
   }
 }

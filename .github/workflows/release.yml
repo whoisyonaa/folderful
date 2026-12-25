@@ -1,25 +1,67 @@
-name: Release
+name: Build and release
 on:
   push:
+    branches: [main]
     tags: ['*.*.*']
+  pull_request:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check source and release metadata
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - name: Verify reproducibility
         run: |
-          node --check main.js
-          node --test tests/*.test.cjs
-          test "$GITHUB_REF" = "refs/tags/$(node -p 'require("./manifest.json").version')"
-      - name: Publish installable files
+          sha256sum main.js manifest.json styles.css > checksums
+          npm run build
+          sha256sum --check checksums
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: folderful
+          if-no-files-found: error
+          path: |
+            main.js
+            manifest.json
+            styles.css
+            RELEASE.md
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: folderful
+      - name: Check release tag
+        run: test "$GITHUB_REF_NAME" = "$(jq -r .version manifest.json)"
+      - name: Attest release files
+        uses: actions/attest@v4
+        with:
+          create-storage-record: false
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - name: Publish verified assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css \
-            --verify-tag --title "Folderful $GITHUB_REF_NAME" --notes-file RELEASE.md
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Folderful $GITHUB_REF_NAME" --notes-file RELEASE.md

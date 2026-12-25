@@ -115,3 +115,12 @@ test("folder menu uses the active language and ignores files", async () => {
   assert.deepEqual(titles, ["Folder color…", "Цвет папки…"]);
   p.onunload();
 });
+
+test("stylesheet avoids high-cost descendant queries and forced overrides", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
+  assert.doesNotMatch(css, /!\s*important\b|:has\s*\(/i);
+});
+test("the build and release versions agree", () => {
+  assert.equal(require("../package.json").version, manifest.version);
+  assert.equal(require("../package-lock.json").version, manifest.version);
+});

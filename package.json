@@ -1,0 +1,14 @@
+{
+  "name": "folderful",
+  "version": "1.0.1",
+  "private": true,
+  "author": "whoisyona",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --platform=browser --format=cjs --target=es2020 --charset=utf8 --external:obsidian --outfile=main.js",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

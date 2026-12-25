@@ -1,5 +1,5 @@
-Color a single folder or an entire branch on desktop and mobile. Choose from 20 styles, set separate background and row opacity, or follow Iconic colors.
+Folderful now builds from source with `npm ci` and `npm run build`. GitHub Actions checks that repeated builds produce identical files and generates provenance attestations for the release assets.
 
-Right-click or long-press a folder and choose **Folder color…**. You can also find a folder by path in the command palette.
+The file explorer and settings now use scoped styles and CSS variables for folder colors, tree guides and responsive layouts.
 
-For manual installation, place the three release assets in `.obsidian/plugins/folderful/` and enable Folderful in Community plugins. Requires Obsidian 1.13.0 or later.
+For manual updates, replace `main.js`, `manifest.json` and `styles.css` in `.obsidian/plugins/folderful/`, then reload Folderful. Keep your existing `data.json`.
