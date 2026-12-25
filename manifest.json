@@ -1,0 +1,10 @@
+{
+  "id": "folderful",
+  "name": "Folderful",
+  "version": "1.0.0",
+  "minAppVersion": "1.13.0",
+  "description": "Color folders and nested branches in the file explorer. Choose from 20 styles or match icon colors from Iconic.",
+  "author": "whoisyona",
+  "authorUrl": "https://github.com/whoisyonaa",
+  "isDesktopOnly": false
+}
