@@ -1,0 +1,25 @@
+name: Release
+on:
+  push:
+    tags: ['*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check source and release metadata
+        run: |
+          node --check main.js
+          node --test tests/*.test.cjs
+          test "$GITHUB_REF" = "refs/tags/$(node -p 'require("./manifest.json").version')"
+      - name: Publish installable files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css \
+            --verify-tag --title "Folderful $GITHUB_REF_NAME" --notes-file RELEASE.md
